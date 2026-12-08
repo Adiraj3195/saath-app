@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Saath App Prototype</title>
+<meta name="claude:search" content="A clickable first-draft prototype of a free dating app called Saath, shown in a phone frame. You sign up with a demo phone code, pass a simulated selfie check, build a profile, then like profiles, chat with suggested openers, play This or That, Tic-Tac-Toe and Two Truths and a Lie, try a video call with filters and a watch-together room. Warm red, green and marigold colours with rounded cards and a bottom tab bar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, warm, trustworthy
+   IDEA a shipped Indian dating app: the phone itself is the picture
+   PICTURE the live app screen in a device frame, working end to end
+   COLOUR warm paper ground, sindoor red lead, deep green support, marigold accent
+   TYPE Outfit for titles, Inter for text
+   LAYOUT laptop: device centred with a short note beside; phone: the app fills the screen */
+:root{color-scheme:light dark;--bg:light-dark(#f4ece4,#0f0c0a);--surf:light-dark(#fffaf5,#1b1613);--card:light-dark(#ffffff,#251e1a);--ink:light-dark(#1d1714,#f6eee8);--mute:light-dark(#6e625a,#b3a69c);--line:light-dark(#eadfd5,#3a302a);--red:#e8452c;--redt:light-dark(#fde6e1,#4a1f17);--green:light-dark(#0f5d4c,#5fc7a8);--greent:light-dark(#dff0ea,#163a31);--gold:#f5b62a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.stage{height:100%;display:flex;align-items:center;justify-content:center;gap:48px;padding:16px}
+.note{max-width:300px}
+.note h1{font-size:38px;margin-bottom:12px}
+.note p{color:var(--mute);margin:0 0 10px}
+.note b{color:var(--ink)}
+.phone{position:relative;width:390px;height:min(820px,calc(100vh - 32px));background:var(--surf);border-radius:44px;border:10px solid #1d1714;box-shadow:0 30px 60px -30px rgba(40,20,10,.5);overflow:hidden;display:flex;flex-direction:column}
+.sb{display:flex;justify-content:space-between;padding:10px 24px 4px;font-size:13px;font-weight:600;flex:none}
+.scr{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 18px 18px}
+.nav{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);background:var(--surf);padding:6px 4px 10px}
+.nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mute);padding:6px 0;min-height:48px}
+.nav button.on{color:var(--red);font-weight:600}
+.nav svg{width:24px;height:24px}
+@media(max-width:820px){.note{display:none}.stage{padding:0}.phone{width:100%;height:100%;border:0;border-radius:0;box-shadow:none}}
+</style>
+<div class="stage">
+  <div class="note">
+    <h1>Saath, first draft</h1>
+    <p>A working prototype of the app's main flows: sign-up with checks, discovery, chat, three games, video dates with filters and Watch Together.</p>
+    <p><b>Try it:</b> use demo code <b>123456</b> at the phone step. Profiles, chats and calls are simulated samples.</p>
+    <p>"Saath" is a working name until the brand is chosen.</p>
+  </div>
+  <div class="phone" id="phone">
+    <div class="sb"><span>9:41</span><span>5G ▮▮▮</span></div>
+    <main class="scr" id="scr"></main>
+    <nav class="nav" id="nav"></nav>
+    <div id="ov"></div>
+  </div>
+</div>
+
+<style>
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border:0;border-radius:16px;background:var(--red);color:#fff;font-weight:600;font-size:16px;margin-top:14px}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.green{background:var(--green);color:var(--surf)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.in{width:100%;min-height:50px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px;font-size:16px;color:var(--ink)}
+label.l{display:block;font-weight:600;margin:16px 0 6px}
+.hint{font-size:13px;color:var(--mute);margin-top:8px}
+.err{font-size:13px;color:var(--red);margin-top:8px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.ob h2{font-size:30px;margin:18px 0 6px}
+.ob p{color:var(--mute);margin:0}
+.prog{height:6px;border-radius:9px;background:var(--line);margin-top:8px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--red);border-radius:9px}
+.hero{border-radius:28px;background:var(--red);aspect-ratio:1/1;margin-top:10px;overflow:hidden}
+.hero svg{width:100%;height:100%;display:block}
+.ring{width:210px;height:210px;margin:26px auto 10px;border-radius:50%;border:6px solid var(--line);display:grid;place-items:center;position:relative}
+.ring.run{border-color:var(--gold);animation:pulse 1s ease-in-out infinite}
+.ring.ok{border-color:var(--green)}
+@keyframes pulse{50%{transform:scale(1.04)}}
+.badge{display:inline-flex;align-items:center;gap:4px;background:var(--greent);color:var(--green);font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+</style>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;margin:6px 0 12px}
+.top h2{font-size:28px}
+.ib{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.mood{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.mood .chip{flex:none}
+.pc{background:var(--card);border-radius:26px;overflow:hidden;border:1px solid var(--line)}
+.pc .art{aspect-ratio:4/4.2;position:relative}
+.pc .art svg{width:100%;height:100%;display:block}
+.pc .nm{position:absolute;left:16px;bottom:14px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.pc .nm h3{font-size:28px}
+.pc .bd{padding:14px 16px 16px}
+.cg{background:var(--greent);color:var(--green);border-radius:16px;padding:10px 12px;font-size:14px;margin:10px 0}
+.cg b{display:block;font-size:12px;margin-bottom:2px}
+.pr{border-left:3px solid var(--gold);padding-left:10px;margin-top:10px}
+.pr small{color:var(--mute)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.acts .btn{margin-top:12px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+.tag{background:var(--redt);color:var(--red);font-weight:600;font-size:12px;border-radius:999px;padding:3px 9px}
+.av{border-radius:50%;overflow:hidden;flex:none;display:block}
+.av svg{width:100%;height:100%;display:block}
+.row{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
+.row .t{flex:1}
+.row small{color:var(--mute);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.newm{display:flex;gap:14px;overflow-x:auto;padding:4px 0 12px}
+.newm button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;flex:none}
+.sec{font-weight:600;font-size:13px;color:var(--mute);margin:16px 0 4px}
+</style>
+
+<style>
+.chat{display:flex;flex-direction:column;height:100%}
+.ch{display:flex;align-items:center;gap:10px;padding:4px 0 10px;border-bottom:1px solid var(--line)}
+.ch .t{flex:1}
+.msgs{flex:1;overflow-y:auto;padding:12px 0;display:flex;flex-direction:column;gap:8px}
+.m{max-width:78%;padding:9px 13px;border-radius:18px;font-size:15px}
+.m.me{align-self:flex-end;background:var(--red);color:#fff;border-bottom-right-radius:6px}
+.m.them{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.m.sys{align-self:center;background:none;color:var(--mute);font-size:12px;text-align:center}
+.typing{color:var(--mute);font-size:13px;font-style:italic}
+.sug{display:flex;gap:8px;overflow-x:auto;padding:6px 0}
+.sug .chip{flex:none;font-size:13px;background:var(--greent);border-color:transparent;color:var(--green)}
+.comp{display:flex;gap:8px;padding-top:6px}
+.comp .in{flex:1}
+.comp .btn{width:auto;padding:0 18px;margin:0}
+.gc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.g{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;text-align:left;min-height:130px;display:flex;flex-direction:column;gap:6px}
+.g .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-family:Outfit,Inter,sans-serif;font-weight:700;font-size:18px;color:#fff}
+.g h3{font-size:17px}
+.g small{color:var(--mute)}
+.soon{font-size:14px;color:var(--mute);line-height:1.8}
+.tot{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.tot button{min-height:120px;border-radius:22px;border:2px solid var(--line);background:var(--card);font-family:Outfit,Inter,sans-serif;font-size:20px;font-weight:600}
+.tot button.pick{border-color:var(--red);background:var(--redt)}
+.tot button.them{box-shadow:inset 0 0 0 3px var(--green)}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px auto;max-width:300px}
+.board button{aspect-ratio:1;border-radius:18px;border:1px solid var(--line);background:var(--card);font-family:Outfit,Inter,sans-serif;font-size:44px;font-weight:700}
+.board .x{color:var(--red)}.board .o{color:var(--green)}
+.st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;width:100%;text-align:left;margin-top:10px;font-size:15px;min-height:56px}
+.st.right{border-color:var(--green);background:var(--greent)}
+.st.wrong{border-color:var(--red);background:var(--redt)}
+.res{background:var(--greent);color:var(--green);border-radius:18px;padding:14px;margin-top:16px}
+</style>
+
+<style>
+.vc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.vc .t{flex:1}
+.vc .btn{width:auto;padding:0 16px;margin:0;min-height:44px;font-size:14px}
+.films{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.film{border:0;background:none;text-align:left;padding:0}
+.film .po{aspect-ratio:2/3;border-radius:16px;overflow:hidden}
+.film .po svg{width:100%;height:100%;display:block}
+.film b{display:block;font-size:14px;margin-top:6px}
+.film small{color:var(--mute);font-size:12px}
+.ovl{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column}
+.call{background:#120e0c;color:#fff;padding:44px 18px 22px}
+.call .big{flex:1;border-radius:28px;overflow:hidden;position:relative}
+.call .big svg{width:100%;height:100%;display:block}
+.self{position:absolute;right:12px;top:12px;width:96px;height:132px;border-radius:16px;overflow:hidden;border:2px solid rgba(255,255,255,.6)}
+.self svg{width:100%;height:100%;display:block}
+.cname{position:absolute;left:14px;bottom:12px;font-weight:600;text-shadow:0 1px 6px #000}
+.ctrl{display:flex;justify-content:center;gap:14px;margin-top:14px}
+.ctrl button{width:56px;height:56px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:12px;font-weight:600}
+.ctrl button.on{background:#fff;color:#120e0c}
+.ctrl .end{background:var(--red)}
+.ftray{display:flex;gap:8px;overflow-x:auto;padding-top:12px}
+.ftray .chip{flex:none;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff}
+.ftray .chip.on{background:var(--gold);color:#120e0c;border-color:var(--gold)}
+.f-warm{filter:sepia(.35) saturate(1.4)}.f-mono{filter:grayscale(1) contrast(1.1)}.f-retro{filter:sepia(.8) hue-rotate(-15deg)}.f-cool{filter:hue-rotate(160deg) saturate(1.3)}
+.cnote{font-size:12px;color:#c9bdb4;text-align:center;margin-top:8px}
+.match{background:linear-gradient(160deg,var(--red),#b8321d);color:#fff;align-items:center;justify-content:center;padding:28px;text-align:center}
+.match h2{font-size:40px;margin:18px 0 8px}
+.match .pair{display:flex}
+.match .pair .av{border:4px solid #fff;margin:0 -10px}
+.match .btn{background:#fff;color:var(--red)}
+.match .btn.alt{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+.sheet{background:rgba(20,12,8,.5);justify-content:flex-end}
+.sheet .in2{background:var(--surf);border-radius:26px 26px 0 0;padding:20px 18px 26px}
+.sheet h3{font-size:22px;margin-bottom:8px}
+.room .screen{border-radius:20px;overflow:hidden;aspect-ratio:16/10;position:relative;background:#000}
+.room .screen svg{width:100%;height:100%;display:block}
+.bar{height:8px;background:var(--line);border-radius:9px;margin:14px 0 6px;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--red);border-radius:9px}
+.sync{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.rx{display:flex;gap:10px;margin-top:12px}
+.rx button{flex:1;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:20px}
+.float{position:absolute;bottom:10px;font-size:34px;animation:up 1.6s ease-out forwards}
+@keyframes up{to{transform:translateY(-140px);opacity:0}}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set small{display:block;color:var(--mute)}
+.tg{width:52px;height:32px;border-radius:99px;border:0;background:var(--line);position:relative;flex:none}
+.tg::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.tg.on{background:var(--green)}.tg.on::after{left:24px}
+.mecard{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px}
+.mecard h3{font-size:22px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
+.box h3{font-size:17px;margin-bottom:4px}
+.box p{margin:4px 0;color:var(--mute);font-size:14px}
+.danger{color:var(--red)!important;background:none;border:0;padding:12px 0;font-weight:600;min-height:44px}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const INT=['Thriller movies','Rom-coms','Travel','Chai','Coffee','Cricket','Gaming','Cooking','Trekking','Bollywood music','Indie music','Reading','Fitness','Street food','Photography','Dance'];
+const INTENTS=['Serious relationship','Long-term dating','Casual dating','Friendship first','Exploring connections'];
+const P=[
+ {id:'ananya',name:'Ananya',age:26,g:'w',km:3,job:'Product designer',intent:'Long-term dating',ints:['Thriller movies','Travel','Chai','Photography','Indie music'],q:'A perfect Sunday looks like',a:'Old Delhi breakfast, a long walk, then a thriller I have already guessed the ending of.',back:true,c:['#f08a5d','#b83b5e'],h:0,
+  tot:[{s:'I have trekked to Hampta Pass',lie:false},{s:'I have never tasted pani puri',lie:true},{s:'I can solve a Rubik\'s cube in two minutes',lie:false}],tt:[0,1,0,0,1,0,1,0]},
+ {id:'kabir',name:'Kabir',age:29,g:'m',km:5,job:'Civil engineer',intent:'Serious relationship',ints:['Cricket','Cooking','Trekking','Bollywood music','Chai'],q:'I will cook for you if',a:'You promise to rate my rajma honestly. It is very good. Probably.',back:true,c:['#3a7d6b','#173f35'],h:1,
+  tot:[{s:'I played state-level cricket',lie:false},{s:'I am scared of dogs',lie:true},{s:'I have cooked for 40 people at a wedding',lie:false}],tt:[1,0,0,1,1,0,0,1]},
+ {id:'meher',name:'Meher',age:24,g:'w',km:7,job:'Law student',intent:'Friendship first',ints:['Reading','Rom-coms','Dance','Coffee','Street food'],q:'My most controversial opinion',a:'Coffee beats chai and I am ready to defend that over a game of chess.',back:false,c:['#f5b62a','#d9480f'],h:2,
+  tot:[{s:'I have read 60 books this year',lie:false},{s:'I have performed Kathak on stage',lie:false},{s:'I have never been on a flight',lie:true}],tt:[1,1,0,1,0,1,1,0]},
+ {id:'ishaan',name:'Ishaan',age:25,g:'m',km:4,job:'Game developer',intent:'Exploring connections',ints:['Gaming','Indie music','Thriller movies','Coffee','Photography'],q:'Let us debate',a:'The best Bollywood soundtrack of the 2000s. I have a ranked list.',back:true,c:['#6c63ff','#2b2d7c'],h:0,
+  tot:[{s:'I built my first game at 14',lie:false},{s:'I have never lost at Ludo',lie:true},{s:'I busk on weekends',lie:false}],tt:[0,0,1,0,1,1,0,0]},
+ {id:'kavya',name:'Kavya',age:28,g:'w',km:2,job:'Doctor (resident)',intent:'Serious relationship',ints:['Travel','Fitness','Cooking','Chai','Bollywood music'],q:'Green flags I look for',a:'Kind to waiters, curious about everything, and knows when to send a voice note.',back:true,c:['#e8452c','#7a1f12'],h:1,
+  tot:[{s:'I once worked 36 hours straight',lie:false},{s:'I ran the Delhi half marathon',lie:false},{s:'I cannot whistle',lie:true}],tt:[0,1,1,0,0,1,0,1]},
+ {id:'arjun',name:'Arjun',age:27,g:'m',km:6,job:'Teacher',intent:'Long-term dating',ints:['Reading','Street food','Rom-coms','Travel','Cricket'],q:'The way to win me over',a:'A good book recommendation and a plate of chole bhature.',back:false,c:['#c08552','#5e3023'],h:2,
+  tot:[{s:'I teach maths and love it',lie:false},{s:'I have visited 18 states',lie:false},{s:'I hate rom-coms',lie:true}],tt:[1,0,1,1,0,0,1,1]}
+];
+const TT=[['Chai','Coffee'],['Mountains','Beaches'],['Movie night in','Night out'],['Text','Voice note'],['Biryani','Pizza'],['Early bird','Night owl'],['Plan everything','Go with the flow'],['Cricket','Football']];
+const FILMS=[{t:'Big Buck Bunny',y:'2008',l:'Creative Commons, Blender Foundation',m:10,c:['#7cc26b','#2f6b3a']},{t:'Sherlock Jr.',y:'1924',l:'Public domain',m:45,c:['#d9b48f','#4b3621']},{t:'The General',y:'1926',l:'Public domain',m:78,c:['#a9b4c2','#2c3440']},{t:'Sintel',y:'2010',l:'Creative Commons, Blender Foundation',m:15,c:['#e07a5f','#3d2645']}];
+const FIL=[['none','None'],['f-warm','Warm'],['f-mono','Mono'],['f-retro','Retro'],['f-cool','Cool'],['ears','Cat ears'],['party','Party']];
+const REPLIES=['Haha, that is a good one. What about you?','Okay, you have my attention.','Honestly same! When did you get into that?','That sounds fun. Want to play This or That later?','Ha! I will hold you to that.'];
+const DEF={step:'welcome',tab:'discover',phone:'',otp:'',dob:'',vs:'idle',u:{name:'',g:'',s:'',intent:'',ints:[]},di:0,mood:'Meet someone new',matches:[{id:'kavya',msgs:[{f:'them',t:'Hi! Fellow chai person, I see.'},{f:'me',t:'Always. Cutting chai or masala?'},{f:'them',t:'Masala, obviously. Any other answer is a red flag.'}]}],chat:null,typing:false,game:null,gm:'kavya',call:null,watch:null,sheet:null,matchOv:null,set:{rr:true,dist:true,brk:false},err:''};
+let S;try{S=JSON.parse(localStorage.getItem('saath-v1'))}catch(e){}
+if(!S||!S.step)S=structuredClone(DEF);
+S.call=null;S.watch=null;S.sheet=null;S.matchOv=null;S.typing=false;
+const save=()=>{try{localStorage.setItem('saath-v1',JSON.stringify(S))}catch(e){}};
+const prof=id=>P.find(p=>p.id===id);
+const shared=p=>p.ints.filter(i=>S.u.ints.includes(i));
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+const cg=p=>{const s=shared(p).map(x=>x.toLowerCase());return s.length?'You both love '+list(s)+'.':'Different tastes: ask about '+p.ints[0].toLowerCase()+'.'};
+
+function art(p,ears){const hair=['M70 92q30-50 60 0q-4-22-30-26q-26 4-30 26z','M66 104q2-56 34-56t34 56q-6-30-34-34q-28 4-34 34z','M72 86q28-36 56 0q0 30-6 40q-2-34-22-34t-22 34q-6-10-6-40z'][p.h];
+ return `<svg viewBox="0 0 200 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g${p.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.c[0]}"/><stop offset="1" stop-color="${p.c[1]}"/></linearGradient></defs><rect width="200" height="210" fill="url(#g${p.id})"/><circle cx="160" cy="40" r="30" fill="#fff" opacity=".12"/><path d="M30 210q4-70 70-74q66 4 70 74z" fill="#1d1714" opacity=".55"/><circle cx="100" cy="98" r="34" fill="#f3d2b6" opacity=".95"/><path d="${hair}" fill="#1d1714" opacity=".85"/>${ears?'<path d="M66 70l8-30 18 20zM134 70l-8-30-18 20z" fill="#f5b62a"/>':''}</svg>`}
+const av=(p,sz)=>`<span class="av" style="width:${sz}px;height:${sz}px">${art(p)}</span>`;
+const icon={discover:'<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm3.5 5.5-2 5-5 2 2-5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',matches:'<path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',play:'<rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="9" r="1.5" fill="currentColor"/><circle cx="15" cy="15" r="1.5" fill="currentColor"/><circle cx="15" cy="9" r="1.5" fill="currentColor"/><circle cx="9" cy="15" r="1.5" fill="currentColor"/>',video:'<rect x="3" y="6" width="13" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 10l5-3v10l-5-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',profile:'<circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7" fill="none" stroke="currentColor" stroke-width="1.8"/>'};
+const TABS=[['discover','Discover'],['matches','Matches'],['play','Play'],['video','Video Dates'],['profile','Profile']];
+const back=a=>`<button class="ib" data-a="${a}" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>`;
+const steps=['phone','otp','dob','verify','profile'];
+const pg=()=>`<div class="prog"><i style="width:${(steps.indexOf(S.step)+1)/steps.length*100}%"></i></div>`;
+const er=()=>S.err?`<div class="err" role="alert">${esc(S.err)}</div>`:'';
+
+const V={
+welcome:()=>`<div class="ob"><div class="hero"><svg viewBox="0 0 300 300" aria-hidden="true"><rect width="300" height="300" fill="#e8452c"/><circle cx="240" cy="60" r="90" fill="#f5b62a" opacity=".9"/><g transform="rotate(-8 110 170)"><rect x="40" y="90" width="130" height="170" rx="22" fill="#fffaf5"/><g stroke="#e8452c" stroke-width="6" stroke-linecap="round"><path d="M83 120v100M127 120v100M60 150h90M60 190h90"/></g><path d="M64 128l12 12m0-12-12 12" stroke="#0f5d4c" stroke-width="6" stroke-linecap="round"/><circle cx="105" cy="205" r="9" fill="none" stroke="#0f5d4c" stroke-width="6"/></g><g transform="rotate(9 200 190)"><rect x="140" y="110" width="130" height="170" rx="22" fill="#0f5d4c"/><rect x="156" y="128" width="98" height="70" rx="10" fill="#1d1714"/><path d="M196 148v30l24-15z" fill="#f5b62a"/><rect x="156" y="212" width="70" height="10" rx="5" fill="#fffaf5" opacity=".8"/><rect x="156" y="232" width="50" height="10" rx="5" fill="#fffaf5" opacity=".5"/></g></svg></div><h2>Meet. Match. Play. Watch.</h2><p>Get to know verified people through games, movies and video dates. Free forever, for everyone.</p><button class="btn" data-a="go" data-v="phone">Get started</button></div>`,
+phone:()=>`<div class="ob">${pg()}<h2>Your mobile number</h2><p>We send a one-time code. Your number is never shown to matches.</p><label class="l" for="ph">Mobile number</label><div style="display:flex;gap:8px"><input class="in" style="width:70px" value="+91" disabled aria-label="Country code"><input class="in" id="ph" data-f="phone" inputmode="numeric" maxlength="10" placeholder="98765 43210" value="${esc(S.phone)}"></div>${er()}<button class="btn" data-a="sendotp">Send code</button></div>`,
+otp:()=>`<div class="ob">${pg()}<h2>Enter the code</h2><p>Sent to +91 ${esc(S.phone)}</p><label class="l" for="otp">6-digit code</label><input class="in" id="otp" data-f="otp" inputmode="numeric" maxlength="6" placeholder="------" value="${esc(S.otp)}" style="letter-spacing:.4em;font-size:22px">${er()}<div class="hint">Demo code: 123456. Email verification follows the same pattern.</div><button class="btn" data-a="checkotp">Verify</button></div>`,
+dob:()=>`<div class="ob">${pg()}<h2>When is your birthday?</h2><p>Saath is for adults 18 and over. Only your age is shown, never the date.</p><label class="l" for="dob">Date of birth</label><input class="in" id="dob" type="date" data-f="dob" value="${esc(S.dob)}">${er()}<button class="btn" data-a="checkdob">Continue</button></div>`,
+verify:()=>{const t={idle:['Quick selfie check','A short liveness check confirms you are a real person and that you match your photos. We keep only the result, never the selfie.'],run:['Hold still…',S.vmsg||'Look straight at the camera'],ok:['You are photo verified','Your badge will say "Photo verified". ID verification is optional and shown separately.']}[S.vs];
+ return `<div class="ob">${pg()}<h2>${t[0]}</h2><p>${t[1]}</p><div class="ring ${S.vs}">${S.vs==='ok'?'<svg width="90" height="90" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="var(--green)" stroke-width="2.5"/></svg>':'<svg width="120" height="120" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="40" r="20" fill="none" stroke="var(--mute)" stroke-width="3"/><path d="M18 92q4-30 32-32q28 2 32 32" fill="none" stroke="var(--mute)" stroke-width="3"/></svg>'}</div>${S.vs==='idle'?'<button class="btn" data-a="startv">Start selfie check</button><div class="hint">Demo: the camera cannot open in this preview, so the check is simulated. The real app uses a verification provider.</div>':S.vs==='ok'?'<button class="btn" data-a="go" data-v="profile">Continue</button>':''}</div>`},
+profile:()=>{const u=S.u,op=(k,arr)=>arr.map(([v,l])=>`<button class="chip ${u[k]===v?'on':''}" data-a="pick" data-k="${k}" data-v="${v}">${l}</button>`).join('');
+ return `<div class="ob">${pg()}<h2>About you</h2><p>Only what helps you find good matches.</p><label class="l" for="nm">First name</label><input class="in" id="nm" data-f="u.name" maxlength="20" value="${esc(u.name)}" placeholder="Your name"><label class="l">I am</label><div class="chips">${op('g',[['m','Man'],['w','Woman'],['n','Non-binary']])}</div><label class="l">Show me</label><div class="chips">${op('s',[['w','Women'],['m','Men'],['e','Everyone']])}</div><label class="l">Looking for</label><div class="chips">${op('intent',INTENTS.map(i=>[i,i]))}</div><label class="l">Pick 3 or more interests</label><div class="chips">${INT.map(i=>`<button class="chip ${u.ints.includes(i)?'on':''}" data-a="int" data-v="${esc(i)}">${esc(i)}</button>`).join('')}</div>${er()}<button class="btn" data-a="finish">Start meeting people</button></div>`},
+discover:()=>{const deck=P.filter(p=>S.u.s==='e'||p.g===S.u.s),p=deck[S.di];
+ const head=`<div class="top"><h2>Discover</h2><button class="ib" data-a="tab" data-v="profile" aria-label="Filters"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div><div class="mood">${['Meet someone new','Have a real talk','Watch something','Play a game'].map(m=>`<button class="chip ${S.mood===m?'on':''}" data-a="mood" data-v="${m}">${m}</button>`).join('')}</div>`;
+ if(!p)return head+`<div class="box" style="text-align:center;padding:30px 16px"><h3>That is today's picks</h3><p>New picks arrive tomorrow. You can browse again any time; nothing here is limited or paid.</p><button class="btn alt" data-a="resetdeck">Browse again</button></div>`;
+ return head+`<article class="pc"><div class="art">${art(p)}<div class="nm"><h3>${p.name}, ${p.age}</h3></div></div><div class="bd"><div class="meta"><span class="badge">✓ Photo verified</span><span class="tag">${p.intent}</span><span>${p.job} · about ${p.km} km</span></div><div class="cg"><b>Common ground</b>${esc(cg(p))}</div><div class="pr"><small>${p.q}</small><div>${p.a}</div></div><div class="acts"><button class="btn alt" data-a="pass">Pass</button><button class="btn" data-a="like">Like</button></div></div></article><p class="hint" style="text-align:center">Sample profiles for this prototype.</p>`},
+matches:()=>{if(S.chat)return chatV();const ms=S.matches.map(m=>({m,p:prof(m.id)}));
+ return `<div class="top"><h2>Matches</h2></div>${ms.length?`<div class="sec">New matches</div><div class="newm">${ms.map(({p})=>`<button data-a="open" data-v="${p.id}">${av(p,64)}${p.name}</button>`).join('')}</div><div class="sec">Conversations</div>${ms.map(({m,p})=>{const l=m.msgs.at(-1);return `<button class="row" data-a="open" data-v="${p.id}">${av(p,52)}<span class="t"><b>${p.name}</b><small>${l?esc((l.f==='me'?'You: ':'')+l.t):'Say hi, or start a game'}</small></span></button>`}).join('')}`:'<div class="box"><h3>No matches yet</h3><p>Like someone in Discover. When they like you back, you can chat here.</p></div>'}`},
+play:()=>{if(S.game)return gameV();const p=prof(S.gm);
+ return `<div class="top"><h2>Play together</h2></div><div class="sec">Playing with</div><div class="newm">${S.matches.map(m=>{const q=prof(m.id);return `<button data-a="gm" data-v="${q.id}" style="opacity:${q.id===S.gm?1:.5}">${av(q,52)}${q.name}</button>`}).join('')}</div><div class="gc"><button class="g" data-a="startg" data-v="tt"><span class="ic" style="background:var(--red)">A/B</span><h3>This or That</h3><small>8 quick picks. See where you agree.</small></button><button class="g" data-a="startg" data-v="xo"><span class="ic" style="background:var(--green)">XO</span><h3>Tic-Tac-Toe</h3><small>A classic, while you chat.</small></button><button class="g" data-a="startg" data-v="tl"><span class="ic" style="background:var(--gold);color:#1d1714">2+1</span><h3>Two Truths and a Lie</h3><small>Spot ${p.name}'s lie.</small></button><div class="g" style="opacity:.75"><span class="ic" style="background:var(--mute)">♪</span><h3>Antakshari</h3><small>Voice-note song chain. Needs the microphone, so it is in the full app.</small></div></div><div class="sec">Coming next</div><div class="soon">Guess My Answer · Would You Rather · 36 Questions · Connect Four · Chess · Ludo · Draw and Guess · Bollywood emoji movies</div>`},
+video:()=>{if(S.watch)return roomV();
+ return `<div class="top"><h2>Video dates</h2></div>${S.matches.map(m=>{const p=prof(m.id);return `<div class="vc">${av(p,52)}<div class="t"><b>${p.name}</b><small style="display:block;color:var(--mute)">Matched · both agreed to video</small></div><button class="btn" data-a="call" data-v="${p.id}">Call</button></div>`}).join('')}<div class="sec">Watch together</div><p class="hint" style="margin:0 0 10px">Only free-to-share films. For Netflix or Prime, you each open your own app and we sync the countdown.</p><div class="films">${FILMS.map((f,i)=>`<button class="film" data-a="watch" data-v="${i}"><div class="po"><svg viewBox="0 0 100 150" aria-hidden="true"><defs><linearGradient id="f${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${f.c[0]}"/><stop offset="1" stop-color="${f.c[1]}"/></linearGradient></defs><rect width="100" height="150" fill="url(#f${i})"/><circle cx="50" cy="62" r="22" fill="#fff" opacity=".18"/><path d="M44 52v20l17-10z" fill="#fff"/><text x="8" y="132" fill="#fff" font-family="Outfit,Inter,sans-serif" font-weight="700" font-size="11">${f.t}</text></svg></div><b>${f.t}</b><small>${f.y} · ${f.m} min · ${f.l}</small></button>`).join('')}</div>`},
+};
+V.me=()=>{const u=S.u,me={id:'me',c:['#f5b62a','#e8452c'],h:u.g==='m'?0:1},pct=Math.min(100,40+u.ints.length*8+(u.intent?12:0));
+ return `<div class="top"><h2>Profile</h2></div><div class="mecard">${av(me,72)}<div><h3>${esc(u.name||'You')}</h3><span class="badge">✓ Photo verified</span><div class="hint">Profile ${pct}% complete</div><div class="prog" style="width:160px"><i style="width:${pct}%"></i></div></div></div><div class="sec">Privacy</div>${tg('rr','Read receipts','Let matches see when you have read a message')}${tg('dist','Show distance','Shown as approximate, never your exact location')}<div class="sec">Healthy dating</div>${tg('brk','Break mode','Pause discovery and notifications. Your matches stay.')}<div class="box"><h3>Safety centre</h3><p>Meeting in person? Share the plan with someone you trust.</p><button class="btn alt" data-a="sharedate">Share date details</button><p style="margin-top:10px">In an emergency in India, call <b>112</b>.</p></div><div class="box"><h3>Verification</h3><p>Photo verified (liveness and face match). ID verification: not added. You can add it any time.</p></div><button class="danger" data-a="sheet" data-v="del">Delete account</button><div class="hint">Interests: ${esc(u.ints.join(', ')||'none')}</div><button class="danger" style="color:var(--mute)!important" data-a="restart">Restart demo from sign-up</button>`};
+const tg=(k,t,d)=>`<div class="set"><div><b>${t}</b><small>${d}</small></div><button class="tg ${S.set[k]?'on':''}" data-a="tg" data-v="${k}" role="switch" aria-checked="${S.set[k]}" aria-label="${t}"></button></div>`;
+
+function sugs(p){const s=shared(p),o=[];if(s[0])o.push(`You both like ${s[0].toLowerCase()}. What got you into it?`);o.push(`"${p.a.split(/[.,]/)[0]}": tell me more about that.`);if(s.includes('Thriller movies')||p.ints.includes('Thriller movies'))o.push('Which thriller should we watch together?');o.push('Want to play This or That?');return o.slice(0,3)}
+function chatV(){const m=S.matches.find(x=>x.id===S.chat),p=prof(S.chat);
+ return `<div class="chat"><div class="ch">${back('closechat')}${av(p,40)}<div class="t"><b>${p.name}</b> <span class="badge">✓ Photo verified</span></div><button class="ib" data-a="call" data-v="${p.id}" aria-label="Video call"><svg width="20" height="20" viewBox="0 0 24 24">${icon.video}</svg></button><button class="ib" data-a="sheet" data-v="rep" aria-label="Report or block">⋯</button></div><div class="msgs" id="msgs"><div class="m sys">You matched with ${p.name}. ${esc(cg(p))}</div>${m.msgs.map(x=>`<div class="m ${x.f}">${esc(x.t)}</div>`).join('')}${S.typing?`<div class="typing">${p.name} is typing…</div>`:''}</div><div class="hint" style="margin:0">Suggestions. Nothing is sent until you tap Send.</div><div class="sug">${sugs(p).map(t=>`<button class="chip" data-a="sug" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div><form class="comp" data-a="noop" id="cf"><input class="in" id="ci" placeholder="Message ${p.name}" autocomplete="off" aria-label="Message"><button class="btn" type="submit">Send</button></form></div>`}
+function gameV(){const g=S.game,p=prof(S.gm),hd=t=>`<div class="top">${back('endg')}<h2 style="font-size:22px">${t}</h2><span style="width:44px"></span></div>`;
+ if(g.k==='tt'){if(g.i>=TT.length){const same=g.picks.filter((v,i)=>v===p.tt[i]).length,agree=TT.map((pr,i)=>g.picks[i]===p.tt[i]?pr[g.picks[i]]:null).filter(Boolean);
+   return hd('This or That')+`<div class="res"><h3 style="font-size:24px">You agreed on ${same} of ${TT.length}</h3><p style="margin:6px 0 0">${agree.length?'You both picked '+esc(list(agree.slice(0,3).map(a=>a.toLowerCase())))+'.':'Opposites! Plenty to talk about.'}</p></div><div class="box"><h3>Conversation starter</h3><p>${agree[0]?`You both chose ${esc(agree[0].toLowerCase())}. Ask ${p.name} why.`:`Ask ${p.name} to defend one of their picks.`}</p><button class="btn" data-a="totochat" data-v="${esc(agree[0]?`So we both picked ${agree[0].toLowerCase()}. Why that for you?`:'Okay, defend your pick on chai vs coffee.')}">Put it in chat</button></div><button class="btn alt" data-a="startg" data-v="tt">Rematch</button>`}
+  const pr=TT[g.i],r=g.rev;return hd('This or That')+`<p class="hint">Question ${g.i+1} of ${TT.length}. ${r?`${p.name} picked the green one.`:'Pick one.'}</p><div class="tot">${pr.map((o,j)=>`<button class="${r&&g.picks[g.i]===j?'pick':''} ${r&&p.tt[g.i]===j?'them':''}" data-a="ttpick" data-v="${j}" ${r?'disabled':''}>${o}</button>`).join('')}</div>${r?'<button class="btn" data-a="ttnext">Next</button>':''}`}
+ if(g.k==='xo'){const w=win(g.b),full=g.b.every(Boolean),msg=w==='x'?'You win! Rematch?':w==='o'?`${p.name} wins this one.`:full?'A draw. Evenly matched.':g.turn==='o'?`${p.name} is thinking…`:'Your turn. You are X.';
+  return hd('Tic-Tac-Toe')+`<p style="text-align:center;font-weight:600">${msg}</p><div class="board">${g.b.map((c,i)=>`<button class="${c||''}" data-a="xo" data-v="${i}" aria-label="Square ${i+1} ${c||'empty'}">${c?c.toUpperCase():''}</button>`).join('')}</div><p class="hint" style="text-align:center">Score: you ${g.sc[0]} · ${p.name} ${g.sc[1]}</p>${w||full?'<button class="btn" data-a="xoagain">Rematch</button>':''}`}
+ if(g.k==='tl'){const done=g.pick!=null,lie=p.tot.findIndex(x=>x.lie);
+  return hd('Two Truths and a Lie')+`<p>${p.name} wrote three facts. One is a lie. Which one?</p>${p.tot.map((x,i)=>`<button class="st ${done&&i===lie?'right':''} ${done&&i===g.pick&&i!==lie?'wrong':''}" data-a="tlpick" data-v="${i}" ${done?'disabled':''}>${esc(x.s)}</button>`).join('')}${done?`<div class="res"><b>${g.pick===lie?'You spotted it!':'Not quite.'}</b> The lie was: "${esc(p.tot[lie].s)}".</div><button class="btn" data-a="totochat" data-v="${esc('Okay, I need the story behind "'+p.tot.find(x=>!x.lie).s+'"')}">Ask about a true one in chat</button>`:''}`}}
+function roomV(){const f=FILMS[S.watch.i],p=prof(S.gm),w=S.watch,pct=w.t/(f.m*60)*100,mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+ return `<div class="room"><div class="top">${back('leavew')}<h2 style="font-size:22px">${f.t}</h2><span style="width:44px"></span></div><div class="screen" id="scrn"><svg viewBox="0 0 160 100" aria-hidden="true"><defs><linearGradient id="rs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${f.c[0]}"/><stop offset="1" stop-color="${f.c[1]}"/></linearGradient></defs><rect width="160" height="100" fill="url(#rs)"/><circle cx="${40+(w.t%60)}" cy="60" r="14" fill="#fff" opacity=".25"/><text x="80" y="54" text-anchor="middle" fill="#fff" font-family="Outfit,Inter,sans-serif" font-weight="700" font-size="12">${w.play?'Now playing':'Paused for both of you'}</text></svg></div><div class="bar"><i id="pb" style="width:${pct}%"></i></div><div class="sync"><span id="tm" style="white-space:nowrap">${mm(w.t)} / ${f.m}:00</span><span style="display:flex;align-items:center;gap:6px;white-space:nowrap">${av(p,22)} ${p.name} · in sync</span></div><button class="btn" data-a="pp">${w.play?'Pause for both':'Play for both'}</button><div class="rx">${['😂','😮','❤️','🍿'].map(e=>`<button data-a="react" data-v="${e}" aria-label="React ${e}">${e}</button>`).join('')}</div><p class="hint">${esc(f.l)}. Playback, pause and reactions sync for both of you; real rooms drift-correct every few seconds.</p></div>`}
+function win(b){const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(const[a,c,d]of L)if(b[a]&&b[a]===b[c]&&b[a]===b[d])return b[a];return null}
+function aiMove(b){const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(const who of['o','x'])for(const l of L){const v=l.map(i=>b[i]);if(v.filter(x=>x===who).length===2&&v.includes(null))return l[v.indexOf(null)]}if(!b[4])return 4;const free=b.map((c,i)=>c?null:i).filter(i=>i!=null);return free[Math.floor(Math.random()*free.length)]}
+
+function overlay(){let h='';const p=S.call?prof(S.call):S.matchOv?prof(S.matchOv):null;
+ if(S.call){const c=S.cf||'none',me={id:'self',c:['#f5b62a','#e8452c'],h:S.u.g==='m'?0:1};
+  h=`<div class="ovl call"><div class="big"><div class="${c.startsWith('f-')?c:''}" style="width:100%;height:100%">${art(p,c==='ears')}</div>${c==='party'?'<svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 100 100" aria-hidden="true">'+Array.from({length:30},(_,i)=>`<rect x="${(i*37)%100}" y="${(i*53)%100}" width="3" height="6" fill="${['#f5b62a','#e8452c','#5fc7a8','#fff'][i%4]}" transform="rotate(${i*29} ${(i*37)%100} ${(i*53)%100})"/>`).join('')+'</svg>':''}<div class="self">${S.cam===false?'<div style="width:100%;height:100%;background:#2a221e;display:grid;place-items:center;font-size:12px">Camera off</div>':art(me)}</div><div class="cname">${p.name} · ${S.mute?'you are muted':'connected'}</div></div>${S.ft?`<div class="ftray">${FIL.map(([k,l])=>`<button class="chip ${c===k?'on':''}" data-a="filt" data-v="${k}">${l}</button>`).join('')}</div>`:''}<div class="ctrl"><button class="${S.mute?'on':''}" data-a="mute">Mute</button><button class="${S.cam===false?'on':''}" data-a="cam">Cam</button><button class="${S.ft?'on':''}" data-a="ftray">Filters</button><button class="end" data-a="endcall">End</button></div><div class="cnote">Simulated call. Filters apply on the device only and never change your verification.</div></div>`}
+ else if(S.matchOv)h=`<div class="ovl match"><div class="pair">${av({id:'me2',c:['#f5b62a','#0f5d4c'],h:S.u.g==='m'?0:1},110)}${av(p,110)}</div><h2>It's a match</h2><p>You and ${p.name} liked each other. ${esc(cg(p))}</p><button class="btn" data-a="open" data-v="${p.id}">Say hi</button><button class="btn alt" data-a="playwith" data-v="${p.id}">Play a game first</button><button class="btn alt" data-a="closeov">Keep browsing</button></div>`;
+ else if(S.sheet){const t={rep:['Report or block',`<button class="st" data-a="report">Report ${prof(S.chat).name}</button><button class="st" data-a="block">Block and unmatch</button><p class="hint">Reports are reviewed by a person. ${prof(S.chat).name} is not told who reported.</p>`],repd:['Thanks for telling us','<p>A moderator will review this within 24 hours. You will not see this person again while we look into it.</p>'],del:['Delete your account?','<p>Your profile, photos, matches and messages are removed within 30 days. This cannot be undone.</p><button class="btn" data-a="delyes">Delete account</button>'],share:['Share your date plan','<p>Copy this and send it to someone you trust.</p><textarea class="in" id="dp" style="min-height:110px;padding:12px" aria-label="Date plan">Meeting '+esc(prof(S.matches[0]?.id||'kavya').name)+' (matched on Saath) on Saturday, 7 pm, at a café in Hauz Khas. I will text you by 9 pm.</textarea><button class="btn" data-a="copyplan">Copy text</button>']}[S.sheet];
+  h=`<div class="ovl sheet" data-a="closeov"><div class="in2" data-a="noop"><h3>${t[0]}</h3>${t[1]}<button class="btn alt" data-a="closeov">${S.sheet==='repd'?'Done':'Cancel'}</button></div></div>`}
+ $('#ov').innerHTML=h}
+
+let lastKey='';
+function render(){const inApp=S.step==='app';const key=S.step+S.tab+(S.chat||'')+(S.game?S.game.k:'')+(S.watch?'w':'');let html=inApp?(S.tab==='profile'?V.me():V[S.tab]()):V[S.step]();
+ $('#scr').innerHTML=html;$('#scr').style.padding=inApp&&S.tab==='matches'&&S.chat?'4px 18px 10px':'';
+ $('#nav').style.display=inApp?'':'none';
+ $('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-a="tab" data-v="${k}" aria-label="${l}"><svg viewBox="0 0 24 24">${icon[k]}</svg>${l}</button>`).join('');
+ if(key!==lastKey){$('#scr').scrollTop=0;lastKey=key}overlay();const ms=$('#msgs');if(ms)ms.scrollTop=ms.scrollHeight;save()}
+
+let timer=null;
+const A={
+ go:v=>{S.step=v;S.err=''},
+ sendotp:()=>{if(!/^[6-9]\d{9}$/.test(S.phone)){S.err='Enter a 10-digit Indian mobile number.';return}S.err='';S.step='otp'},
+ checkotp:()=>{if(S.otp!=='123456'){S.err='That code does not match. Try 123456 in this demo.';return}S.err='';S.step='dob'},
+ checkdob:()=>{if(!S.dob){S.err='Please add your date of birth.';return}const[y,m,d]=S.dob.split('-').map(Number),n=new Date();let a=n.getFullYear()-y;if(n.getMonth()+1<m||(n.getMonth()+1===m&&n.getDate()<d))a--;if(a<18){S.err='Saath is only for people aged 18 and over.';return}if(a>100){S.err='Please check the year.';return}S.err='';S.step='verify'},
+ startv:()=>{S.vs='run';S.vmsg='Look straight at the camera';const msgs=['Turn your head slightly left','Now blink once','Matching with your photos'];msgs.forEach((t,i)=>setTimeout(()=>{S.vmsg=t;render()},900*(i+1)));setTimeout(()=>{S.vs='ok';render()},3600)},
+ pick:(v,t)=>{S.u[t.dataset.k]=v},
+ int:v=>{const a=S.u.ints;a.includes(v)?a.splice(a.indexOf(v),1):a.push(v)},
+ finish:()=>{const u=S.u;if(!u.name.trim()){S.err='Add your first name.';return}if(!u.g||!u.s||!u.intent){S.err='Choose who you are, who to show and what you are looking for.';return}if(u.ints.length<3){S.err='Pick at least 3 interests.';return}S.err='';S.step='app';S.tab='discover'},
+ tab:v=>{S.tab=v;S.chat=null;S.game=null},
+ mood:v=>{S.mood=v;if(v==='Play a game')S.tab='play';if(v==='Watch something')S.tab='video'},
+ like:()=>{const deck=P.filter(p=>S.u.s==='e'||p.g===S.u.s),p=deck[S.di];S.di++;if(p.back&&!S.matches.some(m=>m.id===p.id)){S.matches.unshift({id:p.id,msgs:[]});S.matchOv=p.id;S.gm=p.id}},
+ pass:()=>{S.di++},
+ resetdeck:()=>{S.di=0},
+ open:v=>{S.matchOv=null;S.tab='matches';S.chat=v},
+ closechat:()=>{S.chat=null},
+ closeov:()=>{S.matchOv=null;S.sheet=null},
+ noop:()=>false,
+ playwith:v=>{S.matchOv=null;S.gm=v;S.tab='play'},
+ sug:v=>{const i=$('#ci');if(i){i.value=v;i.focus()}return false},
+ sheet:v=>{S.sheet=v},
+ report:()=>{S.sheet='repd'},
+ block:()=>{S.matches=S.matches.filter(m=>m.id!==S.chat);S.chat=null;S.sheet=null;if(!S.matches.some(m=>m.id===S.gm))S.gm=S.matches[0]?.id||'kavya'},
+ gm:v=>{S.gm=v},
+ startg:v=>{S.game=v==='tt'?{k:'tt',i:0,picks:[],rev:false}:v==='xo'?{k:'xo',b:Array(9).fill(null),turn:'x',sc:S.game?.sc||[0,0]}:{k:'tl',pick:null}},
+ endg:()=>{S.game=null},
+ ttpick:v=>{S.game.picks[S.game.i]=+v;S.game.rev=true},
+ ttnext:()=>{S.game.i++;S.game.rev=false},
+ xo:v=>{const g=S.game;if(g.turn!=='x'||g.b[v]||win(g.b))return false;g.b[v]='x';if(win(g.b)){g.sc[0]++;return}if(g.b.every(Boolean))return;g.turn='o';setTimeout(()=>{if(!S.game||S.game.k!=='xo')return;g.b[aiMove(g.b)]='o';if(win(g.b))g.sc[1]++;g.turn='x';render()},700)},
+ xoagain:()=>{S.game={k:'xo',b:Array(9).fill(null),turn:'x',sc:S.game.sc}},
+ tlpick:v=>{S.game.pick=+v},
+ totochat:v=>{S.game=null;S.tab='matches';S.chat=S.gm;setTimeout(()=>{const i=$('#ci');if(i)i.value=v},0)},
+ call:v=>{S.call=v;S.cf='none';S.ft=false;S.mute=false;S.cam=true},
+ endcall:()=>{const m=S.matches.find(x=>x.id===S.call);if(m)m.msgs.push({f:'sys',t:'Video date ended · 12 min'});S.call=null},
+ mute:()=>{S.mute=!S.mute},cam:()=>{S.cam=S.cam===false},ftray:()=>{S.ft=!S.ft},filt:v=>{S.cf=v},
+ watch:v=>{S.watch={i:+v,t:0,play:true};startTick()},
+ leavew:()=>{S.watch=null;clearInterval(timer)},
+ pp:()=>{S.watch.play=!S.watch.play},
+ react:v=>{const s=$('#scrn');if(!s)return false;const e=document.createElement('span');e.className='float';e.textContent=v;e.style.left=(20+Math.random()*60)+'%';s.appendChild(e);setTimeout(()=>e.remove(),1700);return false},
+ tg:v=>{S.set[v]=!S.set[v]},
+ sharedate:()=>{S.sheet='share'},
+ copyplan:(v,t)=>{const x=$('#dp').value;navigator.clipboard?.writeText(x).then(()=>{t.textContent='Copied'},()=>{t.textContent='Select the text and copy it'});return false},
+ delyes:()=>{S=structuredClone(DEF)},
+ restart:()=>{S=structuredClone(DEF)}
+};
+function startTick(){clearInterval(timer);timer=setInterval(()=>{const w=S.watch;if(!w){clearInterval(timer);return}if(!w.play)return;w.t+=1;const f=FILMS[w.i],pb=$('#pb'),tm=$('#tm');if(pb)pb.style.width=(w.t/(f.m*60)*100)+'%';if(tm)tm.textContent=Math.floor(w.t/60)+':'+String(w.t%60).padStart(2,'0')+' / '+f.m+':00'},1000)}
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;if(t.dataset.a==='closeov'&&e.target.closest('.in2')&&!e.target.closest('button'))return;const r=A[t.dataset.a]?.(t.dataset.v,t);if(r!==false)render()});
+document.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;if(f.startsWith('u.'))S.u[f.slice(2)]=e.target.value;else S[f]=e.target.value.replace(f==='dob'?/$^/:/\D/g,'');if(f!=='dob'&&e.target.value!==S[f]&&!f.startsWith('u.'))e.target.value=S[f];save()});
+document.addEventListener('submit',e=>{e.preventDefault();const i=$('#ci'),txt=i?.value.trim();if(!txt||!S.chat)return;const m=S.matches.find(x=>x.id===S.chat);m.msgs.push({f:'me',t:txt});S.typing=true;render();const id=S.chat;setTimeout(()=>{const mm=S.matches.find(x=>x.id===id);if(mm)mm.msgs.push({f:'them',t:REPLIES[mm.msgs.length%REPLIES.length]});S.typing=false;render()},1400)});
+window.claude?.hot?.snapshot?.(()=>({...S,call:null,watch:null}));
+const start=d=>{if(d&&d.step)S={...structuredClone(DEF),...d};render()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
+}
+</script>
+</body>
+</html>
