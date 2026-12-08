@@ -6,6 +6,12 @@ Saath (working name) is a free, verified-only dating app concept for India. Peop
 
 This repository holds the **first draft**: a single-file, clickable prototype of the app's main flows. It runs in any browser and needs no build step.
 
+## Screens
+
+![Saath UI, light mode](screenshots/saath-ui-overview.png)
+
+![Saath UI, dark mode](screenshots/saath-ui-overview-dark.png)
+
 ## Live demo
 
 Open `index.html` in a browser, or visit the GitHub Pages link once Pages is enabled for this repository.
